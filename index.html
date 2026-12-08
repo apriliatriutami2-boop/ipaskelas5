@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran IPAS Kelas 5 — Sistem Pernapasan Manusia</title>
+    <!-- Google Fonts: Nunito & Plus Jakarta Sans untuk keterbacaan anak SD yang ramah -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            mint: '#E6F7F2',
+                            mintDark: '#10B981',
+                            sky: '#EBF5FF',
+                            skyDark: '#3B82F6',
+                            peach: '#FFF3E6',
+                            peachDark: '#F97316',
+                            lavender: '#F3E8FF',
+                            lavenderDark: '#8B5CF6',
+                            rose: '#FFE4E6',
+                            roseDark: '#F43F5E',
+                            cream: '#FAFAF9'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Animasi Simulasi & Transisi */
+        body {
+            background: linear-gradient(135deg, #F0F9FF 0%, #F5F3FF 50%, #ECFDF5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Animasi Paru-Paru & Diafragma Skematis */
+        .lung-lobe {
+            transition: transform 1.6s cubic-bezier(0.34, 1.56, 0.64, 1), fill 1.2s ease;
+            transform-origin: center;
+        }
+        .inhale-state .lung-left {
+            transform: scale(1.18) translate(-6px, -4px);
+            fill: #FDA4AF;
+        }
+        .inhale-state .lung-right {
+            transform: scale(1.18) translate(6px, -4px);
+            fill: #FDA4AF;
+        }
+        .exhale-state .lung-left,
+        .exhale-state .lung-right {
+            transform: scale(0.92) translate(0, 2px);
+            fill: #FECDD3;
+        }
+
+        .diaphragm-curve {
+            transition: d 1.6s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 1s ease;
+        }
+
+        .ribcage-group {
+            transition: transform 1.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center top;
+        }
+        .inhale-state .ribcage-group {
+            transform: scaleX(1.09) translateY(-4px);
+        }
+        .exhale-state .ribcage-group {
+            transform: scaleX(0.97) translateY(2px);
+        }
+
+        /* Partikel Udara O2 & CO2 */
+        .air-particle {
+            transition: all 1.5s ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Tab active indicator */
+        .nav-btn.active {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-sky-200 selection:text-sky-900 pb-16">
+
+    <!-- Notifikasi Toast Pengganti alert() -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header & Navigasi Utama -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/70 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Brand / Judul -->
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-2xl shadow-md text-white animate-float">
+                        🫁
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-0.5 rounded-full">IPAS Kelas 5 SD</span>
+                        <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-tight">Sistem Pernapasan Manusia</h1>
+                    </div>
+                </div>
+                <!-- Info Siswa Aktif (Mobile) -->
+                <div id="student-badge-mobile" class="md:hidden text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-xl truncate max-w-[130px]">
+                    👤 Tamu
+                </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 justify-start sm:justify-center" aria-label="Menu Utama">
+                <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn active px-3.5 py-2 rounded-xl font-display font-bold text-sm transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <span>🏠</span> Beranda
+                </button>
+                <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn px-3.5 py-2 rounded-xl font-display font-bold text-sm text-slate-600 hover:bg-sky-50 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <span>📖</span> Materi
+                </button>
+                <button onclick="switchTab('simulasi')" id="nav-simulasi" class="nav-btn px-3.5 py-2 rounded-xl font-display font-bold text-sm text-slate-600 hover:bg-sky-50 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <span>🌬️</span> Simulasi
+                </button>
+                <button onclick="switchTab('permainan')" id="nav-permainan" class="nav-btn px-3.5 py-2 rounded-xl font-display font-bold text-sm text-slate-600 hover:bg-sky-50 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <span>🎮</span> Permainan
+                </button>
+                <button onclick="switchTab('kuis')" id="nav-kuis" class="nav-btn px-3.5 py-2 rounded-xl font-display font-bold text-sm text-slate-600 hover:bg-sky-50 transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <span>📝</span> Kuis
+                </button>
+                <button onclick="switchTab('panduan')" id="nav-panduan" class="nav-btn px-3.5 py-2 rounded-xl font-display font-bold text-sm text-slate-600 hover:bg-amber-50 transition-all flex items-center gap-1.5 whitespace-nowrap" title="Pengaturan & Panduan Guru">
+                    <span>⚙️</span> Guru
+                </button>
+            </nav>
+
+            <!-- Info Siswa Aktif (Desktop) -->
+            <div id="student-badge-desktop" class="hidden md:flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl text-xs font-bold text-emerald-800">
+                <span>🎒</span>
+                <span id="header-student-info">Belum isi identitas</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8">
+
+        <!-- =========================================================
+             1. HALAMAN BERANDA
+        ========================================================== -->
+        <section id="tab-beranda" class="tab-section space-y-6">
+            <!-- Hero Banner -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-white via-sky-50/70 to-emerald-50/70 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1.5 rounded-full">
+                            <span>✨</span> Ayo Jelajahi Tubuh Kita!
+                        </div>
+                        <h2 class="font-display font-black text-2xl sm:text-4xl text-slate-800 leading-tight">
+                            Bagaimana Cara Manusia <span class="text-sky-600">Bernapas</span>?
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            Selamat datang di media pembelajaran interaktif IPAS Kelas 5! Di sini kamu akan mengenal organ-organ pernapasan, mencoba simulasi paru-paru secara langsung, bermain game seru, dan menguji pemahamanmu melalui kuis.
+                        </p>
+                        
+                        <!-- Form Identitas Peserta Didik -->
+                        <div class="bg-white/90 border-2 border-sky-100 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                            <h3 class="font-display font-bold text-slate-800 text-base flex items-center gap-2">
+                                <span>🪪</span> Isi Identitas Belajar Dulu Yuk!
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="input-nama" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap / Panggilan</label>
+                                    <input type="text" id="input-nama" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none text-sm font-medium transition">
+                                </div>
+                                <div>
+                                    <label for="input-kelas" class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+                                    <input type="text" id="input-kelas" placeholder="Contoh: 5A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 outline-none text-sm font-medium transition">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <button onclick="simpanIdentitas()" class="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-display font-bold text-sm px-5 py-2.5 rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                                    <span>💾</span> Simpan Identitas & Mulai
+                                </button>
+                                <a id="btn-google-docs-home" href="#" target="_blank" rel="noopener noreferrer" onclick="cekGoogleDocs(event)" class="w-full sm:w-auto text-center bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                                    <span>📄</span> Buka Bahan Bacaan (Google Docs)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi Skematis Beranda -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="w-full max-w-[280px] bg-white rounded-3xl p-5 border-2 border-sky-100 shadow-inner text-center space-y-3">
+                            <div class="text-6xl animate-float">🌬️🫁</div>
+                            <div class="space-y-1">
+                                <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">Oksigen (O₂) Masuk</span>
+                                <p class="text-xs text-slate-500 font-medium">Menjaga tubuh tetap berenergi</p>
+                            </div>
+                            <div class="border-t border-dashed border-slate-200 pt-2">
+                                <span class="inline-block bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full">Karbon Dioksida (CO₂) Keluar</span>
+                                <p class="text-xs text-slate-500 font-medium mt-1">Zat sisa yang dikeluarkan paru-paru</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Peta Belajar / Menu Cepat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="switchTab('materi')" class="glass-card hover:border-sky-300 rounded-3xl p-5 text-left transition-all hover:-translate-y-1 group">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">📖</div>
+                    <h3 class="font-display font-extrabold text-slate-800 text-lg">1. Materi Organ</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Pelajari 7 organ utama pernapasan manusia beserta fungsinya.</p>
+                </button>
+
+                <button onclick="switchTab('simulasi')" class="glass-card hover:border-emerald-300 rounded-3xl p-5 text-left transition-all hover:-translate-y-1 group">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🌬️</div>
+                    <h3 class="font-display font-extrabold text-slate-800 text-lg">2. Simulasi Napas</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Amati gerakan diafragma dan paru-paru saat inspirasi & ekspirasi.</p>
+                </button>
+
+                <button onclick="switchTab('permainan')" class="glass-card hover:border-purple-300 rounded-3xl p-5 text-left transition-all hover:-translate-y-1 group">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🎮</div>
+                    <h3 class="font-display font-extrabold text-slate-800 text-lg">3. 3 Permainan</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Urutkan jalur udara, tebak fungsi organ, dan pilah kebiasaan sehat.</p>
+                </button>
+
+                <button onclick="switchTab('kuis')" class="glass-card hover:border-amber-300 rounded-3xl p-5 text-left transition-all hover:-translate-y-1 group">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">📝</div>
+                    <h3 class="font-display font-extrabold text-slate-800 text-lg">4. Kuis Evaluasi</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">Kerjakan 15 soal pilihan ganda dan kirim nilaimu ke Google Sheets.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2. HALAMAN MATERI ORGAN PERNAPASAN
+        ========================================================== -->
+        <section id="tab-materi" class="tab-section hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Eksplorasi Anatomi</span>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mt-2">Organ Sistem Pernapasan Manusia</h2>
+                        <p class="text-sm text-slate-500 mt-1">Klik salah satu organ di bawah ini untuk melihat penjelasan lengkapnya!</p>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-sky-800">
+                        💡 Urutan udara masuk:<br>Hidung → Faring → Laring → Trakea → Bronkus → Bronkiolus → Alveolus
+                    </div>
+                </div>
+
+                <!-- Pilihan Organ (Tombol Interaktif) -->
+                <div id="organ-buttons" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mt-6">
+                    <!-- Diisi via JavaScript -->
+                </div>
+
+                <!-- Kartu Detail Organ Terpilih -->
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- Visual Skematis CSS/SVG -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-sky-50 to-indigo-50/60 border-2 border-sky-100 rounded-3xl p-6 flex flex-col items-center justify-center text-center relative">
+                        <span id="organ-step-badge" class="absolute top-4 left-4 bg-white text-sky-700 font-extrabold text-xs px-3 py-1 rounded-full shadow-sm border border-sky-100">
+                            Urutan ke-1
+                        </span>
+                        <div id="organ-visual-box" class="w-36 h-36 rounded-full bg-white shadow-md border-4 border-sky-200 flex items-center justify-center text-6xl my-4 transition-all duration-300">
+                            👃
+                        </div>
+                        <h4 id="organ-visual-caption" class="font-display font-extrabold text-slate-700 text-base">Rongga Hidung</h4>
+                        <p class="text-[11px] text-slate-400 mt-2 italic">*Ilustrasi skematis edukatif berbasis ikon</p>
+                    </div>
+
+                    <!-- Penjelasan Detail -->
+                    <div class="lg:col-span-7 bg-white border-2 border-slate-100 rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <span id="organ-detail-emoji" class="text-3xl">👃</span>
+                                <h3 id="organ-detail-title" class="font-display font-black text-2xl text-slate-800">Hidung (Rongga Hidung)</h3>
+                            </div>
+                            <p id="organ-detail-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                Hidung adalah pintu gerbang utama masuknya udara ke dalam tubuh. Di dalam rongga hidung terdapat rambut-rambut halus dan selaput lendir.
+                            </p>
+                            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-2">
+                                <h4 class="font-display font-extrabold text-emerald-800 text-sm flex items-center gap-1.5">
+                                    <span>🎯</span> Fungsi Utama:
+                                </h4>
+                                <ul id="organ-detail-functions" class="text-xs sm:text-sm text-emerald-900 space-y-1.5 list-disc list-inside">
+                                    <!-- Diisi JS -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5">
+                            <span class="text-lg">💡</span>
+                            <p id="organ-detail-fact" class="text-xs sm:text-sm text-amber-900 font-medium">
+                                Tahukah kamu? Bernapas lewat hidung jauh lebih sehat daripada lewat mulut karena udara disaring dan dihangatkan terlebih dahulu!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian Tambahan: Gangguan & Cara Menjaga Kesehatan -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card rounded-3xl p-6 space-y-3 border-l-4 border-l-rose-400">
+                    <h3 class="font-display font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                        <span>⚠️</span> Gangguan Sistem Pernapasan
+                    </h3>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                        <li class="bg-rose-50/70 p-2.5 rounded-xl"><strong class="text-rose-700">Asma:</strong> Penyempitan saluran pernapasan akibat alergi (debu, dingin, bulu hewan) yang menyebabkan sesak napas.</li>
+                        <li class="bg-rose-50/70 p-2.5 rounded-xl"><strong class="text-rose-700">Influenza (Flu):</strong> Infeksi virus pada saluran pernapasan yang menimbulkan demam, pilek, dan bersin.</li>
+                        <li class="bg-rose-50/70 p-2.5 rounded-xl"><strong class="text-rose-700">Bronkitis & Pneumonia:</strong> Peradangan pada bronkus dan infeksi pada alveolus paru-paru.</li>
+                        <li class="bg-rose-50/70 p-2.5 rounded-xl"><strong class="text-rose-700">ISPA:</strong> Infeksi Saluran Pernapasan Akut yang sering dipicu polusi udara dan asap rokok.</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 space-y-3 border-l-4 border-l-emerald-400">
+                    <h3 class="font-display font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                        <span>🌿</span> Cara Memelihara Organ Pernapasan
+                    </h3>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                        <li class="bg-emerald-50/70 p-2.5 rounded-xl"><strong class="text-emerald-700">Olahraga Teratur:</strong> Melatih otot pernapasan dan meningkatkan kapasitas paru-paru.</li>
+                        <li class="bg-emerald-50/70 p-2.5 rounded-xl"><strong class="text-emerald-700">Menghindari Asap Rokok & Polusi:</strong> Gunakan masker saat berada di jalan berdebu atau berasap.</li>
+                        <li class="bg-emerald-50/70 p-2.5 rounded-xl"><strong class="text-emerald-700">Menanam Pohon:</strong> Tumbuhan menghasilkan oksigen (O₂) segar yang kita butuhkan untuk bernapas.</li>
+                        <li class="bg-emerald-50/70 p-2.5 rounded-xl"><strong class="text-emerald-700">Makan Bergizi & Istirahat Cukup:</strong> Menjaga daya tahan tubuh agar tidak mudah terserang virus.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. HALAMAN SIMULASI PERNAPASAN
+        ========================================================== -->
+        <section id="tab-simulasi" class="tab-section hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="text-center max-w-2xl mx-auto space-y-2 mb-6">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600 bg-sky-100 px-3 py-1 rounded-full">Laboratorium Virtual</span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Simulasi Mekanisme Pernapasan</h2>
+                    <p class="text-sm text-slate-500">Tekan tombol <strong>Tarik Napas (Inspirasi)</strong> atau <strong>Hembuskan (Ekspirasi)</strong> untuk melihat perubahan pada paru-paru, tulang rusuk, dan otot diafragma!</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Area Visual SVG Simulasi -->
+                    <div class="lg:col-span-6 bg-gradient-to-b from-slate-50 to-sky-50 border-2 border-sky-100 rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center relative">
+                        <div id="sim-status-pill" class="mb-3 px-4 py-1.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700 transition-colors">
+                            Status: Siap Simulasi
+                        </div>
+
+                        <!-- SVG Skematis Rongga Dada -->
+                        <svg id="lung-svg" viewBox="0 0 320 320" class="w-full max-w-[290px] h-auto exhale-state" aria-label="Simulasi Paru-paru dan Diafragma">
+                            <!-- Latar Rongga Dada -->
+                            <rect x="45" y="75" width="230" height="200" rx="55" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="3" stroke-dasharray="6 4"/>
+                            
+                            <!-- Trakea (Tenggorokan) -->
+                            <rect x="148" y="20" width="24" height="75" rx="8" fill="#FDE68A" stroke="#F59E0B" stroke-width="3"/>
+                            <!-- Cincin tulang rawan trakea -->
+                            <line x1="150" y1="35" x2="170" y2="35" stroke="#D97706" stroke-width="2.5"/>
+                            <line x1="150" y1="50" x2="170" y2="50" stroke="#D97706" stroke-width="2.5"/>
+                            <line x1="150" y1="65" x2="170" y2="65" stroke="#D97706" stroke-width="2.5"/>
+                            <line x1="150" y1="80" x2="170" y2="80" stroke="#D97706" stroke-width="2.5"/>
+
+                            <!-- Bronkus Kiri & Kanan -->
+                            <path d="M155 92 L120 120" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
+                            <path d="M165 92 L200 120" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
+
+                            <!-- Paru-paru Kiri (di layar sebelah kiri) -->
+                            <path class="lung-lobe lung-left" d="M142 102 C105 102, 72 135, 72 185 C72 215, 95 225, 142 220 Z" fill="#FECDD3" stroke="#F43F5E" stroke-width="3"/>
+                            
+                            <!-- Paru-paru Kanan (di layar sebelah kanan) -->
+                            <path class="lung-lobe lung-right" d="M178 102 C215 102, 248 135, 248 185 C248 215, 225 225, 178 220 Z" fill="#FECDD3" stroke="#F43F5E" stroke-width="3"/>
+
+                            <!-- Garis Tulang Rusuk Skematis -->
+                            <g class="ribcage-group" stroke="#94A3B8" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.65">
+                                <path d="M85 125 Q65 145 85 165"/>
+                                <path d="M80 160 Q60 180 82 200"/>
+                                <path d="M235 125 Q255 145 235 165"/>
+                                <path d="M240 160 Q260 180 238 200"/>
+                            </g>
+
+                            <!-- Otot Diafragma (Melengkung saat ekspirasi, mendatar saat inspirasi) -->
+                            <path id="diaphragm-path" class="diaphragm-curve" d="M65 245 Q160 205 255 245" fill="none" stroke="#8B5CF6" stroke-width="8" stroke-linecap="round"/>
+                            <text x="160" y="272" text-anchor="middle" font-size="12" font-weight="bold" fill="#6D28D9">Otot Diafragma</text>
+
+                            <!-- Panah Indikator Aliran Udara -->
+                            <g id="air-arrows" opacity="0">
+                                <text id="air-flow-text" x="160" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#0284C7">⬇️ O₂ Masuk</text>
+                            </g>
+                        </svg>
+
+                        <!-- Tombol Kontrol Simulasi -->
+                        <div class="flex flex-wrap items-center justify-center gap-3 mt-4 w-full">
+                            <button onclick="jalankanSimulasi('inspirasi')" class="flex-1 sm:flex-none bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-display font-extrabold text-sm px-5 py-3 rounded-2xl shadow-md hover:shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                                <span>🌬️</span> Tarik Napas (Inspirasi)
+                            </button>
+                            <button onclick="jalankanSimulasi('ekspirasi')" class="flex-1 sm:flex-none bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-display font-extrabold text-sm px-5 py-3 rounded-2xl shadow-md hover:shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                                <span>💨</span> Hembuskan (Ekspirasi)
+                            </button>
+                        </div>
+                        <button onclick="toggleAutoNapas()" id="btn-auto-napas" class="mt-2.5 text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-4 py-1.5 rounded-xl transition">
+                            🔄 Mode Otomatis: Mati
+                        </button>
+                    </div>
+
+                    <!-- Penjelasan Proses Real-Time -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div id="sim-explanation-card" class="bg-white border-2 border-sky-100 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <div id="sim-exp-icon" class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl">🫁</div>
+                                <div>
+                                    <h3 id="sim-exp-title" class="font-display font-black text-xl text-slate-800">Pilih Proses Pernapasan</h3>
+                                    <p id="sim-exp-subtitle" class="text-xs font-semibold text-sky-600">Klik tombol di samping untuk mengamati perubahan organ</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5 text-sm text-slate-600" id="sim-exp-steps">
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <strong>1. Otot Diafragma:</strong> Akan berkontraksi (mendatar) saat menarik napas, dan berelaksasi (melengkung) saat menghembuskan napas.
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <strong>2. Rongga Dada & Tulang Rusuk:</strong> Terangkat dan membesar saat inspirasi, lalu kembali mengecil saat ekspirasi.
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                                    <strong>3. Paru-Paru:</strong> Mengembang agar udara kaya Oksigen (O₂) masuk, lalu mengempis untuk mengeluarkan Karbon Dioksida (CO₂).
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Perbandingan Singkat Inspirasi vs Ekspirasi -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+                                <h4 class="font-display font-extrabold text-sky-800 text-xs sm:text-sm">📥 Inspirasi (Menghirup)</h4>
+                                <p class="text-xs text-sky-900 mt-1">Diafragma mendatar • Dada membesar • Udara O₂ masuk.</p>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                                <h4 class="font-display font-extrabold text-rose-800 text-xs sm:text-sm">📤 Ekspirasi (Menghembus)</h4>
+                                <p class="text-xs text-rose-900 mt-1">Diafragma melengkung • Dada mengecil • Udara CO₂ keluar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. HALAMAN 3 PERMAINAN EDUKATIF
+        ========================================================== -->
+        <section id="tab-permainan" class="tab-section hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600 bg-purple-100 px-3 py-1 rounded-full">Belajar Sambil Bermain</span>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mt-1">Arena Permainan IPAS</h2>
+                    </div>
+                    <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl">
+                        <span class="text-lg">🏆</span>
+                        <div class="text-xs font-bold text-amber-900">
+                            Status Selesai: <span id="games-completed-count" class="text-amber-600 font-black">0 / 3</span> Permainan
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Tab 3 Permainan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="pilihGame(1)" id="btn-game-1" class="p-3.5 rounded-2xl border-2 border-purple-500 bg-purple-50 text-left transition flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-purple-600">Permainan 1</span>
+                            <h3 class="font-display font-extrabold text-slate-800 text-sm sm:text-base">🚂 Urutan Jalur Udara</h3>
+                        </div>
+                        <span id="badge-game-1" class="text-lg">⏳</span>
+                    </button>
+
+                    <button onclick="pilihGame(2)" id="btn-game-2" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-sky-600">Permainan 2</span>
+                            <h3 class="font-display font-extrabold text-slate-800 text-sm sm:text-base">🎯 Tebak Fungsi Organ</h3>
+                        </div>
+                        <span id="badge-game-2" class="text-lg">⏳</span>
+                    </button>
+
+                    <button onclick="pilihGame(3)" id="btn-game-3" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-600">Permainan 3</span>
+                            <h3 class="font-display font-extrabold text-slate-800 text-sm sm:text-base">🛡️ Pilah Kebiasaan Sehat</h3>
+                        </div>
+                        <span id="badge-game-3" class="text-lg">⏳</span>
+                    </button>
+                </div>
+
+                <!-- GAME 1: URUTAN JALUR UDARA -->
+                <div id="game-area-1" class="bg-purple-50/50 border-2 border-purple-100 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-800">🚂 Susun Urutan Jalur Udara Masuk!</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">Klik nama organ di bawah secara berurutan dari <strong>Hidung</strong> sampai ke <strong>Alveolus</strong>.</p>
+                        </div>
+                        <button onclick="resetGame1()" class="text-xs font-bold bg-white border border-purple-200 hover:bg-purple-100 text-purple-800 px-3.5 py-2 rounded-xl transition">
+                            🔄 Ulangi Susunan
+                        </button>
+                    </div>
+
+                    <!-- Slot Jawaban Urutan -->
+                    <div class="bg-white rounded-2xl p-4 border border-purple-200">
+                        <p class="text-xs font-bold text-slate-400 mb-2">Urutan Pilihanmu:</p>
+                        <div id="g1-selected-slots" class="flex flex-wrap items-center gap-2 min-h-[44px]">
+                            <span class="text-xs text-slate-400 italic">Belum ada organ dipilih...</span>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Organ Acak -->
+                    <div id="g1-options-pool" class="flex flex-wrap gap-2.5">
+                        <!-- Diisi JS -->
+                    </div>
+                </div>
+
+                <!-- GAME 2: TEBAK FUNGSI ORGAN -->
+                <div id="game-area-2" class="hidden bg-sky-50/50 border-2 border-sky-100 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-800">🎯 Tebak Organ Berdasarkan Fungsinya</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">Baca petunjuk fungsi di bawah, lalu pilih organ yang paling tepat! (5 Ronde)</p>
+                        </div>
+                        <span id="g2-progress" class="text-xs font-extrabold bg-sky-200 text-sky-900 px-3 py-1.5 rounded-xl">Soal 1 / 5</span>
+                    </div>
+
+                    <div class="bg-white border-2 border-sky-200 rounded-2xl p-5 text-center space-y-3">
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Petunjuk Fungsi Organ:</span>
+                        <p id="g2-clue-text" class="font-display font-extrabold text-base sm:text-lg text-slate-800">
+                            "Tempat terjadinya pertukaran gas oksigen (O₂) dan karbon dioksida (CO₂) di dalam paru-paru."
+                        </p>
+                    </div>
+
+                    <div id="g2-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Diisi JS -->
+                    </div>
+                </div>
+
+                <!-- GAME 3: PILAH KEBIASAAN SEHAT VS TIDAK SEHAT -->
+                <div id="game-area-3" class="hidden bg-emerald-50/50 border-2 border-emerald-100 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-800">🛡️ Pilah Kebiasaan Bagi Paru-Paru</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">Tentukan apakah kebiasaan berikut <strong>Menyehatkan</strong> atau <strong>Merusak</strong> organ pernapasan! (6 Kartu)</p>
+                        </div>
+                        <span id="g3-progress" class="text-xs font-extrabold bg-emerald-200 text-emerald-900 px-3 py-1.5 rounded-xl">Kartu 1 / 6</span>
+                    </div>
+
+                    <div id="g3-card-box" class="bg-white border-2 border-emerald-200 rounded-2xl p-6 text-center space-y-4 max-w-lg mx-auto shadow-sm">
+                        <div id="g3-emoji" class="text-5xl">🏃‍♂️</div>
+                        <h4 id="g3-statement" class="font-display font-extrabold text-lg text-slate-800">Berolahraga lari pagi di taman yang sejuk</h4>
+                        <div id="g3-buttons" class="grid grid-cols-2 gap-3 pt-2">
+                            <button onclick="jawabGame3(true)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-display font-extrabold py-3 px-4 rounded-xl shadow transition active:scale-95">
+                                👍 Menyehatkan
+                            </button>
+                            <button onclick="jawabGame3(false)" class="bg-rose-500 hover:bg-rose-600 text-white font-display font-extrabold py-3 px-4 rounded-xl shadow transition active:scale-95">
+                                👎 Merusak Napas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             5. HALAMAN KUIS EVALUASI (15 SOAL) & KIRIM GOOGLE SHEETS
+        ========================================================== -->
+        <section id="tab-kuis" class="tab-section hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">Evaluasi Akhir (15 Soal)</span>
+                        <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mt-1">Kuis Sistem Pernapasan Manusia</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Jawab semua 15 pertanyaan di bawah ini. Nilai akhir = (Jumlah Benar ÷ 15) × 100.</p>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-3 text-xs font-bold text-sky-900 space-y-1">
+                        <div>👤 Peserta: <span id="quiz-student-name" class="text-sky-700">-</span></div>
+                        <div>🏫 Kelas: <span id="quiz-student-class" class="text-sky-700">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Kontainer 15 Soal Kuis -->
+                <div id="quiz-questions-container" class="space-y-5">
+                    <!-- Diisi via JavaScript -->
+                </div>
+
+                <!-- Tombol Hitung Nilai -->
+                <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-xs text-slate-500">Pastikan semua 15 soal sudah dijawab sebelum menekan tombol selesai.</p>
+                    <button onclick="selesaikanKuis()" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-display font-black text-base px-7 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition active:scale-95 flex items-center justify-center gap-2">
+                        <span>✅</span> Selesai & Hitung Nilai
+                    </button>
+                </div>
+
+                <!-- Hasil Kuis & Tombol Simpan ke Google Sheets -->
+                <div id="quiz-result-panel" class="hidden bg-gradient-to-br from-emerald-50 via-white to-sky-50 border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-md">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-4xl">🎉</div>
+                    <div>
+                        <h3 class="font-display font-black text-2xl text-slate-800">Hasil Kuis Kamu!</h3>
+                        <p id="result-student-summary" class="text-sm text-slate-600 mt-1">Nama: - | Kelas: -</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">Benar</span>
+                            <span id="result-correct" class="font-display font-black text-2xl text-emerald-600">0</span>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                            <span class="text-xs text-slate-400 font-bold block">Salah</span>
+                            <span id="result-wrong" class="font-display font-black text-2xl text-rose-500">0</span>
+                        </div>
+                        <div class="bg-sky-600 p-3.5 rounded-2xl text-white shadow-sm">
+                            <span class="text-xs text-sky-100 font-bold block">Nilai Akhir</span>
+                            <span id="result-score" class="font-display font-black text-2xl">0</span>
+                        </div>
+                    </div>
+
+                    <p id="result-feedback-msg" class="text-sm font-bold text-slate-700 max-w-lg mx-auto"></p>
+
+                    <!-- Tombol Simpan Hasil ke Google Sheets & Ulangi -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <button id="btn-simpan-sheets" onclick="kirimHasilKeSheets()" class="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display font-extrabold text-sm px-6 py-3.5 rounded-2xl shadow-md hover:shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                            <span>📤</span> Simpan hasil ke Google Sheets
+                        </button>
+                        <button onclick="ulangiKuis()" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-display font-bold text-sm px-5 py-3.5 rounded-2xl transition">
+                            🔄 Kerjakan Ulang
+                        </button>
+                    </div>
+
+                    <!-- Status Pengiriman Google Sheets -->
+                    <div id="sheets-status-box" class="hidden max-w-xl mx-auto text-left bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs text-sky-900 leading-relaxed">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             6. HALAMAN PANDUAN & KONFIGURASI GURU (Google Docs, Sheets & Code.gs)
+        ========================================================== -->
+        <section id="tab-panduan" class="tab-section hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 bg-slate-200 px-3 py-1 rounded-full">Panel Konfigurasi Guru</span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mt-2">Integrasi Google Docs & Google Sheets</h2>
+                    <p class="text-sm text-slate-500 mt-1">Atur tautan Google Docs dan URL Web App Google Apps Script di bawah ini, atau salin kode <code>Code.gs</code> untuk dipasang di Google Sheets Anda.</p>
+                </div>
+
+                <!-- Form Konfigurasi Langsung di Browser (Tersimpan di localStorage + bisa diedit di kode) -->
+                <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 space-y-4">
+                    <h3 class="font-display font-extrabold text-base text-amber-900 flex items-center gap-2">
+                        <span>🔗</span> Pengaturan Tautan Kelas (Objek CONFIG)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Docs Materi (`googleDocsUrl`)</label>
+                            <input type="url" id="cfg-docs-url" placeholder="https://docs.google.com/document/d/ID_DOKUMEN/edit" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 bg-white text-xs font-mono focus:ring-2 focus:ring-amber-300 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Apps Script Web App (`googleAppsScriptUrl`)</label>
+                            <input type="url" id="cfg-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 bg-white text-xs font-mono focus:ring-2 focus:ring-amber-300 outline-none">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="simpanKonfigurasiGuru()" class="bg-amber-600 hover:bg-amber-700 text-white font-display font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition">
+                            💾 Terapkan Tautan Sekarang
+                        </button>
+                        <span class="text-[11px] text-amber-800">Tip: Untuk publikasi permanen, isi juga variabel <code>CONFIG</code> di dalam file HTML/JS ini.</span>
+                    </div>
+                </div>
+
+                <!-- Kode Code.gs Lengkap Siap Salin -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-extrabold text-lg text-slate-800">📜 Kode Google Apps Script (`Code.gs`)</h3>
+                        <button onclick="salinKodeGS()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <span>📋</span> Salin Kode Code.gs
+                        </button>
+                    </div>
+                    <pre id="code-gs-block" class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">/**
+ * Google Apps Script (Code.gs) - Rekap Nilai IPAS Kelas 5
+ * Tempel kode ini di https://script.google.com/ lalu Deploy sebagai Web App.
+ */
+const SPREADSHEET_ID = "GANTI_DENGAN_ID_GOOGLE_SHEETS";
+const SHEET_NAME = "Rekap Nilai";
+
+function doPost(e) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    
+    // Buat tab "Rekap Nilai" dan baris judul otomatis jika belum ada
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAME);
+      sheet.appendRow([
+        "Waktu Kirim",
+        "Nama Peserta Didik",
+        "Kelas",
+        "Jumlah Benar",
+        "Total Soal",
+        "Nilai Akhir",
+        "Permainan Selesai"
+      ]);
+      sheet.getRange("A1:G1").setFontWeight("bold").setBackground("#E0F2FE");
+    }
+
+    // Parsing data JSON dari request
+    const data = JSON.parse(e.postData.contents);
+    const waktu = new Date();
+
+    sheet.appendRow([
+      waktu,
+      data.nama || "-",
+      data.kelas || "-",
+      data.benar || 0,
+      data.totalSoal || 15,
+      data.nilai || 0,
+      data.permainanSelesai || "0/3"
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", message: "Data tersimpan" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+                </div>
+
+                <!-- Catatan Privasi & Integrasi -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
+                    <h4 class="font-bold text-slate-800">🔒 Catatan Integrasi & Privasi:</h4>
+                    <p>• Pengiriman ke Google Sheets memakai <code>fetch</code> mode <code>no-cors</code> agar berjalan lancar lintas domain tanpa kendala preflight CORS. Guru disarankan memeriksa langsung tab <strong>Rekap Nilai</strong> di Google Sheets untuk memastikan baris nilai masuk.</p>
+                    <p>• Gunakan nama panggilan atau inisial apabila kebijakan perlindungan data peserta didik di sekolah memerlukannya.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         LOGIKA JAVASCRIPT LENGKAP
+    ========================================================== -->
+    <script>
+        /**
+         * KONFIGURASI TAUTAN GOOGLE DOCS & GOOGLE APPS SCRIPT
+         * Guru dapat mengganti nilai default di bawah ini sebelum publikasi web,
+         * atau mengaturnya melalui menu "Guru" di aplikasi.
+         */
+        const CONFIG = {
+            googleDocsUrl: "", // Contoh: "https://docs.google.com/document/d/ID_DOKUMEN/edit"
+            googleAppsScriptUrl: "" // Contoh: "https://script.google.com/macros/s/ID_DEPLOYMENT/exec"
+        };
+
+        // Muat konfigurasi tersimpan di browser jika ada
+        const savedCfg = JSON.parse(localStorage.getItem('ipas5_config') || '{}');
+        if (savedCfg.googleDocsUrl) CONFIG.googleDocsUrl = savedCfg.googleDocsUrl;
+        if (savedCfg.googleAppsScriptUrl) CONFIG.googleAppsScriptUrl = savedCfg.googleAppsScriptUrl;
+
+        // State Peserta Didik & Progres
+        const state = {
+            nama: localStorage.getItem('ipas5_nama') || '',
+            kelas: localStorage.getItem('ipas5_kelas') || '',
+            gamesDone: { 1: false, 2: false, 3: false },
+            quizSubmitted: false,
+            lastScore: 0,
+            lastCorrect: 0
+        };
+
+        // =========================================================
+        // DATA MATERI 7 ORGAN PERNAPASAN
+        // =========================================================
+        const DATA_ORGAN = [
+            {
+                id: 'hidung',
+                urutan: 1,
+                nama: 'Hidung',
+                judul: 'Hidung (Rongga Hidung)',
+                emoji: '👃',
+                deskripsi: 'Hidung merupakan pintu gerbang utama masuknya udara pernapasan ke dalam tubuh manusia. Di dalam rongga hidung terdapat rambut-rambut halus (silia) dan selaput lendir.',
+                fungsi: [
+                    'Menyaring debu dan kotoran yang masuk bersama udara menggunakan rambut hidung.',
+                    'Menyesuaikan suhu udara agar sesuai dengan suhu tubuh.',
+                    'Melembapkan udara oleh selaput lendir sebelum masuk ke tenggorokan.'
+                ],
+                fakta: 'Bernapas melalui hidung jauh lebih sehat daripada lewat mulut karena udara disaring dan dihangatkan terlebih dahulu!'
+            },
+            {
+                id: 'faring',
+                urutan: 2,
+                nama: 'Faring',
+                judul: 'Faring (Tekak)',
+                emoji: '🗣️',
+                deskripsi: 'Faring terletak di bagian belakang rongga hidung dan mulut. Faring merupakan persimpangan antara saluran pernapasan dan saluran pencernaan.',
+                fungsi: [
+                    'Menyalurkan udara dari rongga hidung menuju ke laring.',
+                    'Menjadi jalur persimpangan udara dan makanan yang diatur oleh katup epiglotis.'
+                ],
+                fakta: 'Saat kita menelan makanan, katup epiglotis menutup saluran napas agar kita tidak tersedak!'
+            },
+            {
+                id: 'laring',
+                urutan: 3,
+                nama: 'Laring',
+                judul: 'Laring (Pangkal Tenggorokan)',
+                emoji: '🎙️',
+                deskripsi: 'Laring adalah organ yang menghubungkan faring dengan trakea. Di dalam laring terdapat pita suara yang dapat bergetar saat dilewati udara.',
+                fungsi: [
+                    'Menghubungkan faring dengan batang tenggorokan (trakea).',
+                    'Menghasilkan suara melalui getaran pita suara saat kita berbicara atau bernyanyi.'
+                ],
+                fakta: 'Jakun yang tampak pada leher laki-laki dewasa adalah bagian dari tulang rawan laring!'
+            },
+            {
+                id: 'trakea',
+                urutan: 4,
+                nama: 'Trakea',
+                judul: 'Trakea (Batang Tenggorokan)',
+                emoji: '🎋',
+                deskripsi: 'Trakea adalah saluran berbentuk pipa sepanjang ±10 cm yang tersusun atas cincin-cincin tulang rawan sehingga selalu terbuka dan tidak mudah kempis.',
+                fungsi: [
+                    'Menghubungkan laring dengan cabang tenggorokan (bronkus).',
+                    'Menyaring kembali debu halus menggunakan jaringan bersilia (rambut getar) dan mendorongnya keluar lewat batuk atau bersin.'
+                ],
+                fakta: 'Batuk dan bersin adalah reaksi alami tubuh untuk mengeluarkan benda asing dari saluran napas!'
+            },
+            {
+                id: 'bronkus',
+                urutan: 5,
+                nama: 'Bronkus',
+                judul: 'Bronkus (Cabang Tenggorokan)',
+                emoji: '🌿',
+                deskripsi: 'Bronkus merupakan percabangan dari trakea yang menuju ke paru-paru kanan dan paru-paru kiri. Strukturnya juga tersusun dari tulang rawan.',
+                fungsi: [
+                    'Membagi aliran udara dari trakea menuju paru-paru kanan dan paru-paru kiri.',
+                    'Mencegah infeksi dengan lapisan lendir yang menangkap partikel asing.'
+                ],
+                fakta: 'Bronkus kanan berukuran sedikit lebih pendek dan lebih lebar dibandingkan bronkus kiri.'
+            },
+            {
+                id: 'bronkiolus',
+                urutan: 6,
+                nama: 'Bronkiolus',
+                judul: 'Bronkiolus (Anak Cabang Bronkus)',
+                emoji: '🌳',
+                deskripsi: 'Bronkiolus adalah percabangan-percabangan kecil dari bronkus yang tersebar di dalam paru-paru seperti ranting pohon.',
+                fungsi: [
+                    'Menyalurkan udara dari bronkus langsung menuju gelembung-gelembung alveolus.',
+                    'Mengatur banyaknya udara yang masuk ke dalam alveolus.'
+                ],
+                fakta: 'Tidak seperti trakea dan bronkus, dinding bronkiolus tidak memiliki tulang rawan melainkan otot polos.'
+            },
+            {
+                id: 'alveolus',
+                urutan: 7,
+                nama: 'Alveolus',
+                judul: 'Alveolus (Gelembung Paru-Paru)',
+                emoji: '🫧',
+                deskripsi: 'Alveolus adalah kantong-kantong udara berdinding sangat tipis di ujung bronkiolus yang dikelilingi oleh banyak pembuluh darah kapiler.',
+                fungsi: [
+                    'Tempat terjadinya pertukaran gas Oksigen (O₂) yang diikat oleh darah.',
+                    'Melepaskan gas sisa Karbon Dioksida (CO₂) dari darah untuk dihembuskan keluar tubuh.'
+                ],
+                fakta: 'Paru-paru manusia memiliki ratusan juta alveolus! Jika dibentangkan, luas permukaannya bisa seluas lapangan tenis.'
+            }
+        ];
+
+        // =========================================================
+        // DATA 15 SOAL KUIS EVALUASI IPAS KELAS 5
+        // =========================================================
+        const DATA_KUIS = [
+            {
+                soal: "Gas utama yang dibutuhkan oleh tubuh manusia saat bernapas untuk menghasilkan energi adalah...",
+                opsi: ["Karbon dioksida (CO₂)", "Oksigen (O₂)", "Nitrogen", "Uap air"],
+                jawaban: 1
+            },
+            {
+                soal: "Urutan jalannya udara pernapasan dari luar tubuh hingga ke paru-paru yang benar adalah...",
+                opsi: [
+                    "Hidung → Laring → Faring → Trakea → Bronkus → Alveolus",
+                    "Hidung → Faring → Laring → Trakea → Bronkus → Bronkiolus → Alveolus",
+                    "Hidung → Trakea → Faring → Laring → Bronkiolus → Alveolus",
+                    "Hidung → Bronkus → Trakea → Laring → Faring → Alveolus"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Rambut-rambut halus dan selaput lendir di dalam rongga hidung berfungsi untuk...",
+                opsi: [
+                    "Menghasilkan suara saat berbicara",
+                    "Menyaring kotoran/debu dan melembapkan udara yang masuk",
+                    "Menukar oksigen dengan karbon dioksida",
+                    "Memompa darah ke seluruh tubuh"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Organ pernapasan yang menjadi persimpangan antara saluran pencernaan dan saluran pernapasan adalah...",
+                opsi: ["Alveolus", "Bronkiolus", "Faring", "Diafragma"],
+                jawaban: 2
+            },
+            {
+                soal: "Pita suara yang berfungsi menghasilkan suara saat udara melewatinya terdapat di dalam organ...",
+                opsi: ["Laring", "Hidung", "Bronkus", "Alveolus"],
+                jawaban: 0
+            },
+            {
+                soal: "Batang tenggorokan (trakea) tersusun atas cincin-cincin tulang rawan agar...",
+                opsi: [
+                    "Dapat mencerna makanan dengan cepat",
+                    "Saluran napas selalu terbuka dan tidak mudah kempis",
+                    "Bisa menyimpan cadangan oksigen selama berjam-jam",
+                    "Menghasilkan sel darah merah"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Percabangan dari trakea yang menuju ke paru-paru kanan dan paru-paru kiri disebut...",
+                opsi: ["Bronkus", "Faring", "Epiglotis", "Diafragma"],
+                jawaban: 0
+            },
+            {
+                soal: "Tempat terjadinya pertukaran gas oksigen (O₂) dan karbon dioksida (CO₂) di dalam paru-paru adalah...",
+                opsi: ["Trakea", "Laring", "Alveolus", "Rongga hidung"],
+                jawaban: 2
+            },
+            {
+                soal: "Saat kita menarik napas (inspirasi), keadaan otot diafragma adalah...",
+                opsi: [
+                    "Relaksasi dan melengkung ke atas",
+                    "Kontraksi dan mendatar sehingga rongga dada membesar",
+                    "Berhenti bergerak sementara",
+                    "Mengecil dan menekan paru-paru"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Gas sisa hasil pernapasan yang dikeluarkan tubuh saat kita menghembuskan napas (ekspirasi) adalah...",
+                opsi: ["Oksigen (O₂)", "Karbon dioksida (CO₂) dan uap air", "Gas helium", "Zat besi"],
+                jawaban: 1
+            },
+            {
+                soal: "Gangguan pernapasan berupa penyempitan saluran napas yang sering dipicu oleh alergi debu atau udara dingin disebut...",
+                opsi: ["Asma", "Maag", "Anemia", "Rabun jauh"],
+                jawaban: 0
+            },
+            {
+                soal: "Salah satu bahaya utama asap rokok bagi organ pernapasan manusia adalah...",
+                opsi: [
+                    "Membuat alveolus bekerja lebih cepat",
+                    "Merusak silia saluran napas dan memicu kanker paru-paru",
+                    "Menambah kadar oksigen bersih di darah",
+                    "Menguatkan tulang rusuk"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Peradangan yang terjadi pada cabang tenggorokan (bronkus) akibat infeksi disebut...",
+                opsi: ["Bronkitis", "Gastritis", "Dermatitis", "Artritis"],
+                jawaban: 0
+            },
+            {
+                soal: "Mengapa menanam pohon di lingkungan rumah dan sekolah sangat baik untuk kesehatan pernapasan kita?",
+                opsi: [
+                    "Karena pohon menyerap oksigen pada siang hari",
+                    "Karena tumbuhan menghasilkan oksigen (O₂) melalui fotosintesis",
+                    "Karena pohon menghasilkan asap karbon monoksida",
+                    "Karena daun pohon dapat menggantikan fungsi paru-paru"
+                ],
+                jawaban: 1
+            },
+            {
+                soal: "Kebiasaan berikut ini yang paling tepat untuk menjaga kesehatan sistem pernapasan adalah...",
+                opsi: [
+                    "Membakar sampah plastik di halaman rumah",
+                    "Berolahraga secara teratur dan memakai masker di tempat berdebu",
+                    "Tidur di ruangan yang penuh asap kendaraan",
+                    "Jarang membersihkan kamar dari debu"
+                ],
+                jawaban: 1
+            }
+        ];
+
+        // =========================================================
+        // INISIALISASI HALAMAN SAAT DIMUAT
+        // =========================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Muat identitas jika sudah tersimpan sebelumnya
+            if (state.nama || state.kelas) {
+                document.getElementById('input-nama').value = state.nama;
+                document.getElementById('input-kelas').value = state.kelas;
+                perbaruiTampilanIdentitas();
+            }
+
+            // Isi form konfigurasi guru
+            document.getElementById('cfg-docs-url').value = CONFIG.googleDocsUrl;
+            document.getElementById('cfg-sheets-url').value = CONFIG.googleAppsScriptUrl;
+
+            // Render konten interaktif
+            renderMateriOrgan();
+            initGame1();
+            initGame2();
+            initGame3();
+            renderKuis();
+        });
+
+        // =========================================================
+        // SISTEM NOTIFIKASI TOAST (PENGGANTI ALERT)
+        // =========================================================
+        function tampilkanPesan(teks, tipe = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const warna = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                warning: 'bg-amber-500 text-white border-amber-300',
+                info: 'bg-sky-600 text-white border-sky-400'
+            }[tipe] || 'bg-slate-800 text-white';
+
+            const ikon = {
+                success: '✅',
+                error: '⚠️',
+                warning: '💡',
+                info: 'ℹ️'
+            }[tipe] || '🔔';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-0 opacity-100 ${warna}`;
+            toast.innerHTML = `<span class="text-base">${ikon}</span><span>${teks}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // =========================================================
+        // NAVIGASI TAB & IDENTITAS PESERTA DIDIK
+        // =========================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-600');
+            });
+
+            const targetSection = document.getElementById(`tab-${tabName}`);
+            const targetBtn = document.getElementById(`nav-${tabName}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+            if (targetBtn) {
+                targetBtn.classList.add('active');
+                targetBtn.classList.remove('text-slate-600');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function simpanIdentitas() {
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+
+            if (!nama || !kelas) {
+                tampilkanPesan('Silakan isi Nama dan Kelas terlebih dahulu ya!', 'warning');
+                return;
+            }
+
+            state.nama = nama;
+            state.kelas = kelas;
+            localStorage.setItem('ipas5_nama', nama);
+            localStorage.setItem('ipas5_kelas', kelas);
+            perbaruiTampilanIdentitas();
+            tampilkanPesan(`Halo ${nama} (${kelas})! Identitas tersimpan. Ayo mulai belajar!`, 'success');
+        }
+
+        function perbaruiTampilanIdentitas() {
+            const infoText = state.nama ? `${state.nama} (${state.kelas})` : 'Belum isi identitas';
+            document.getElementById('header-student-info').textContent = infoText;
+            document.getElementById('student-badge-mobile').textContent = state.nama ? `👤 ${state.nama}` : '👤 Tamu';
+            document.getElementById('quiz-student-name').textContent = state.nama || '(Belum diisi di Beranda)';
+            document.getElementById('quiz-student-class').textContent = state.kelas || '(Belum diisi)';
+        }
+
+        function cekGoogleDocs(e) {
+            if (!CONFIG.googleDocsUrl || CONFIG.googleDocsUrl.trim() === '') {
+                e.preventDefault();
+                tampilkanPesan('Tautan Google Docs belum diatur oleh guru. Silakan atur di menu Guru.', 'warning');
+            } else {
+                e.currentTarget.href = CONFIG.googleDocsUrl;
+            }
+        }
+
+        // =========================================================
+        // RENDER MATERI ORGAN INTERAKTIF
+        // =========================================================
+        function renderMateriOrgan() {
+            const container = document.getElementById('organ-buttons');
+            container.innerHTML = '';
+
+            DATA_ORGAN.forEach((organ, index) => {
+                const btn = document.createElement('button');
+                btn.id = `btn-organ-${organ.id}`;
+                btn.onclick = () => pilihOrgan(organ.id);
+                btn.className = `p-3 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-1 ${
+                    index === 0
+                        ? 'border-sky-500 bg-sky-50 shadow-sm scale-[1.02]'
+                        : 'border-slate-100 bg-white hover:border-sky-200 hover:bg-sky-50/40'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-[10px] font-extrabold text-sky-600 bg-sky-100 px-2 py-0.5 rounded-full">#${organ.urutan}</span>
+                    <span class="text-2xl my-0.5">${organ.emoji}</span>
+                    <span class="font-display font-extrabold text-xs text-slate-800">${organ.nama}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            pilihOrgan(DATA_ORGAN[0].id);
+        }
+
+        function pilihOrgan(organId) {
+            const organ = DATA_ORGAN.find(o => o.id === organId);
+            if (!organ) return;
+
+            // Reset style semua tombol organ
+            DATA_ORGAN.forEach(o => {
+                const b = document.getElementById(`btn-organ-${o.id}`);
+                if (b) {
+                    b.className = 'p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-sky-200 hover:bg-sky-50/40 text-center transition-all flex flex-col items-center justify-center gap-1';
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-organ-${organ.id}`);
+            if (activeBtn) {
+                activeBtn.className = 'p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 shadow-sm scale-[1.03] text-center transition-all flex flex-col items-center justify-center gap-1';
+            }
+
+            // Perbarui panel detail
+            document.getElementById('organ-step-badge').textContent = `Urutan ke-${organ.urutan} dari 7`;
+            document.getElementById('organ-visual-box').textContent = organ.emoji;
+            document.getElementById('organ-visual-caption').textContent = organ.judul;
+            document.getElementById('organ-detail-emoji').textContent = organ.emoji;
+            document.getElementById('organ-detail-title').textContent = organ.judul;
+            document.getElementById('organ-detail-desc').textContent = organ.deskripsi;
+            document.getElementById('organ-detail-fact').textContent = `Tahukah kamu? ${organ.fakta}`;
+
+            const ul = document.getElementById('organ-detail-functions');
+            ul.innerHTML = organ.fungsi.map(f => `<li>${f}</li>`).join('');
+        }
+
+        // =========================================================
+        // SIMULASI MEKANISME PERNAPASAN
+        // =========================================================
+        let autoNapasInterval = null;
+        let autoPhase = 'inspirasi';
+
+        function jalankanSimulasi(fase) {
+            const svg = document.getElementById('lung-svg');
+            const diaphragm = document.getElementById('diaphragm-path');
+            const statusPill = document.getElementById('sim-status-pill');
+            const airArrows = document.getElementById('air-arrows');
+            const airText = document.getElementById('air-flow-text');
+
+            const expIcon = document.getElementById('sim-exp-icon');
+            const expTitle = document.getElementById('sim-exp-title');
+            const expSub = document.getElementById('sim-exp-subtitle');
+            const expSteps = document.getElementById('sim-exp-steps');
+
+            airArrows.setAttribute('opacity', '1');
+
+            if (fase === 'inspirasi') {
+                svg.classList.remove('exhale-state');
+                svg.classList.add('inhale-state');
+                // Diafragma mendatar
+                diaphragm.setAttribute('d', 'M60 255 Q160 252 260 255');
+                statusPill.className = 'mb-3 px-4 py-1.5 rounded-full text-xs font-extrabold bg-sky-500 text-white transition-colors';
+                statusPill.textContent = '📥 Sedang Tarik Napas (Inspirasi)';
+                airText.textContent = '⬇️ O₂ Masuk ke Paru-Paru';
+                airText.setAttribute('fill', '#0284C7');
+
+                expIcon.textContent = '📥';
+                expIcon.className = 'w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl';
+                expTitle.textContent = 'Proses Inspirasi (Menarik Napas)';
+                expSub.textContent = 'Udara kaya Oksigen (O₂) masuk ke dalam paru-paru';
+                expSteps.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900">
+                        <strong>1. Otot Diafragma Kontraksi:</strong> Posisi diafragma bergerak turun dan <strong>mendatar</strong>.
+                    </div>
+                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900">
+                        <strong>2. Tulang Rusuk Terangkat:</strong> Rongga dada membesar sehingga tekanan udara di dalam mengecil.
+                    </div>
+                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900">
+                        <strong>3. Paru-Paru Mengembang:</strong> Udara segar dari luar mengalir masuk hingga ke alveolus.
+                    </div>
+                `;
+            } else {
+                svg.classList.remove('inhale-state');
+                svg.classList.add('exhale-state');
+                // Diafragma melengkung ke atas
+                diaphragm.setAttribute('d', 'M65 245 Q160 205 255 245');
+                statusPill.className = 'mb-3 px-4 py-1.5 rounded-full text-xs font-extrabold bg-rose-500 text-white transition-colors';
+                statusPill.textContent = '📤 Sedang Menghembuskan Napas (Ekspirasi)';
+                airText.textContent = '⬆️ CO₂ Keluar dari Paru-Paru';
+                airText.setAttribute('fill', '#E11D48');
+
+                expIcon.textContent = '📤';
+                expIcon.className = 'w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center text-2xl';
+                expTitle.textContent = 'Proses Ekspirasi (Menghembuskan Napas)';
+                expSub.textContent = 'Udara sisa Karbon Dioksida (CO₂) didorong keluar';
+                expSteps.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+                        <strong>1. Otot Diafragma Relaksasi:</strong> Posisi diafragma kembali <strong>melengkung ke atas</strong>.
+                    </div>
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+                        <strong>2. Tulang Rusuk Turun:</strong> Rongga dada mengecil sehingga tekanan udara di dalam membesar.
+                    </div>
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+                        <strong>3. Paru-Paru Mengempis:</strong> Udara yang mengandung karbon dioksida terdorong keluar lewat hidung.
+                    </div>
+                `;
+            }
+        }
+
+        function toggleAutoNapas() {
+            const btn = document.getElementById('btn-auto-napas');
+            if (autoNapasInterval) {
+                clearInterval(autoNapasInterval);
+                autoNapasInterval = null;
+                btn.textContent = '🔄 Mode Otomatis: Mati';
+                btn.className = 'mt-2.5 text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-4 py-1.5 rounded-xl transition';
+            } else {
+                jalankanSimulasi('inspirasi');
+                autoPhase = 'ekspirasi';
+                btn.textContent = '⏸️ Mode Otomatis: Aktif (Berjalan)';
+                btn.className = 'mt-2.5 text-xs font-bold text-white bg-indigo-600 px-4 py-1.5 rounded-xl transition shadow';
+                autoNapasInterval = setInterval(() => {
+                    jalankanSimulasi(autoPhase);
+                    autoPhase = autoPhase === 'inspirasi' ? 'ekspirasi' : 'inspirasi';
+                }, 2400);
+            }
+        }
+
+        // =========================================================
+        // 3 PERMAINAN EDUKATIF
+        // =========================================================
+        function pilihGame(nomor) {
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`game-area-${n}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-game-${n}`);
+                btn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition flex items-center justify-between';
+            });
+
+            document.getElementById(`game-area-${nomor}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-game-${nomor}`);
+            activeBtn.className = 'p-3.5 rounded-2xl border-2 border-purple-500 bg-purple-50 text-left transition flex items-center justify-between shadow-sm';
+        }
+
+        function tandaiGameSelesai(nomor) {
+            if (!state.gamesDone[nomor]) {
+                state.gamesDone[nomor] = true;
+                document.getElementById(`badge-game-${nomor}`).textContent = '✅';
+                const total = Object.values(state.gamesDone).filter(Boolean).length;
+                document.getElementById('games-completed-count').textContent = `${total} / 3`;
+                if (total === 3) {
+                    tampilkanPesan('Hebat! Kamu telah menyelesaikan ketiga permainan edukatif!', 'success');
+                }
+            }
+        }
+
+        // --- PERMAINAN 1: URUTAN JALUR UDARA ---
+        const URUTAN_BENAR = ['Hidung', 'Faring', 'Laring', 'Trakea', 'Bronkus', 'Bronkiolus', 'Alveolus'];
+        let g1PilihanSiswa = [];
+
+        function initGame1() {
+            g1PilihanSiswa = [];
+            renderGame1();
+        }
+
+        function resetGame1() {
+            initGame1();
+            tampilkanPesan('Susunan diulang, silakan pilih dari Hidung!', 'info');
+        }
+
+        function renderGame1() {
+            const slots = document.getElementById('g1-selected-slots');
+            const pool = document.getElementById('g1-options-pool');
+
+            if (g1PilihanSiswa.length === 0) {
+                slots.innerHTML = '<span class="text-xs text-slate-400 italic">Klik tombol organ di bawah secara berurutan (1 sampai 7)...</span>';
+            } else {
+                slots.innerHTML = g1PilihanSiswa.map((nama, i) => `
+                    <span class="inline-flex items-center gap-1 bg-purple-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-sm">
+                        <span>${i + 1}. ${nama}</span>
+                    </span>
+                    ${i < g1PilihanSiswa.length - 1 ? '<span class="text-purple-400 font-bold">→</span>' : ''}
+                `).join('');
+            }
+
+            // Acak opsi yang belum dipilih
+            const sisa = URUTAN_BENAR.filter(item => !g1PilihanSiswa.includes(item));
+            const acak = [...sisa].sort(() => Math.random() - 0.5);
+
+            pool.innerHTML = acak.map(nama => `
+                <button onclick="pilihItemGame1('${nama}')" class="bg-white hover:bg-purple-100 border-2 border-purple-200 text-slate-800 font-display font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-sm transition active:scale-95">
+                    ${nama}
+                </button>
+            `).join('');
+        }
+
+        function pilihItemGame1(nama) {
+            const indexHarapan = g1PilihanSiswa.length;
+            if (URUTAN_BENAR[indexHarapan] === nama) {
+                g1PilihanSiswa.push(nama);
+                renderGame1();
+                if (g1PilihanSiswa.length === URUTAN_BENAR.length) {
+                    tampilkanPesan('Luar biasa! Urutan jalur udara dari Hidung ke Alveolus 100% BENAR!', 'success');
+                    tandaiGameSelesai(1);
+                }
+            } else {
+                tampilkanPesan(`Kurang tepat! Setelah ${indexHarapan === 0 ? 'udara masuk' : g1PilihanSiswa[indexHarapan - 1]}, bukan ${nama}. Coba lagi!`, 'error');
+            }
+        }
+
+        // --- PERMAINAN 2: TEBAK FUNGSI ORGAN ---
+        const SOAL_GAME2 = [
+            { clue: "Tempat terjadinya pertukaran gas Oksigen (O₂) dan Karbon Dioksida (CO₂).", jawab: "Alveolus", opsi: ["Alveolus", "Trakea", "Hidung", "Laring"] },
+            { clue: "Menyaring debu menggunakan rambut halus dan melembapkan udara yang pertama masuk.", jawab: "Hidung", opsi: ["Bronkus", "Hidung", "Diafragma", "Faring"] },
+            { clue: "Saluran berbentuk pipa bercincin tulang rawan yang menghubungkan laring dengan bronkus.", jawab: "Trakea", opsi: ["Alveolus", "Faring", "Trakea", "Bronkiolus"] },
+            { clue: "Tempat terdapatnya pita suara yang bergetar saat kita berbicara.", jawab: "Laring", opsi: ["Laring", "Hidung", "Bronkus", "Alveolus"] },
+            { clue: "Percabangan dari trakea yang menuju paru-paru kanan dan paru-paru kiri.", jawab: "Bronkus", opsi: ["Faring", "Bronkus", "Laring", "Diafragma"] }
+        ];
+        let g2Index = 0;
+
+        function initGame2() {
+            g2Index = 0;
+            renderGame2();
+        }
+
+        function renderGame2() {
+            const item = SOAL_GAME2[g2Index];
+            document.getElementById('g2-progress').textContent = `Soal ${g2Index + 1} / ${SOAL_GAME2.length}`;
+            document.getElementById('g2-clue-text').textContent = `"${item.clue}"`;
+
+            const choicesBox = document.getElementById('g2-choices');
+            choicesBox.innerHTML = item.opsi.map(opt => `
+                <button onclick="jawabGame2('${opt}')" class="bg-white hover:bg-sky-100 border-2 border-sky-200 text-slate-800 font-display font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-sm transition active:scale-95">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function jawabGame2(pilihan) {
+            const item = SOAL_GAME2[g2Index];
+            if (pilihan === item.jawab) {
+                tampilkanPesan(`Benar! Jawabannya adalah ${item.jawab}.`, 'success');
+                if (g2Index < SOAL_GAME2.length - 1) {
+                    g2Index++;
+                    renderGame2();
+                } else {
+                    tampilkanPesan('Selamat! Kamu menyelesaikan Permainan 2 (Tebak Fungsi Organ)!', 'success');
+                    tandaiGameSelesai(2);
+                    g2Index = 0;
+                    renderGame2();
+                }
+            } else {
+                tampilkanPesan(`Belum tepat! "${pilihan}" bukan jawaban untuk fungsi tersebut.`, 'error');
+            }
+        }
+
+        // --- PERMAINAN 3: PILAH KEBIASAAN SEHAT ---
+        const KARTU_GAME3 = [
+            { emoji: "🏃‍♂️", teks: "Berolahraga lari pagi secara teratur di taman yang rindang", sehat: true },
+            { emoji: "🚬", teks: "Berada di dekat orang yang sedang merokok tanpa masker", sehat: false },
+            { emoji: "😷", teks: "Memakai masker saat berkendara di jalan raya yang berdebu", sehat: true },
+            { emoji: "🔥", teks: "Membakar sampah plastik di halaman rumah yang padat penduduk", sehat: false },
+            { emoji: "🌱", teks: "Menanam tanaman hijau di sekitar halaman rumah dan sekolah", sehat: true },
+            { emoji: "🪟", teks: "Membuka jendela kamar di pagi hari agar udara segar berganti", sehat: true }
+        ];
+        let g3Index = 0;
+
+        function initGame3() {
+            g3Index = 0;
+            renderGame3();
+        }
+
+        function renderGame3() {
+            const kartu = KARTU_GAME3[g3Index];
+            document.getElementById('g3-progress').textContent = `Kartu ${g3Index + 1} / ${KARTU_GAME3.length}`;
+            document.getElementById('g3-emoji').textContent = kartu.emoji;
+            document.getElementById('g3-statement').textContent = kartu.teks;
+        }
+
+        function jawabGame3(pilihanSehat) {
+            const kartu = KARTU_GAME3[g3Index];
+            if (pilihanSehat === kartu.sehat) {
+                tampilkanPesan('Tepat sekali! Pilihanmu benar.', 'success');
+                if (g3Index < KARTU_GAME3.length - 1) {
+                    g3Index++;
+                    renderGame3();
+                } else {
+                    tampilkanPesan('Mantap! Kamu menyelesaikan Permainan 3 (Pilah Kebiasaan Sehat)!', 'success');
+                    tandaiGameSelesai(3);
+                    g3Index = 0;
+                    renderGame3();
+                }
+            } else {
+                tampilkanPesan('Kurang tepat! Coba pikirkan kembali dampaknya bagi paru-paru kita.', 'error');
+            }
+        }
+
+        // =========================================================
+        // KUIS EVALUASI (15 SOAL) & PENGIRIMAN GOOGLE SHEETS
+        // =========================================================
+        function renderKuis() {
+            const container = document.getElementById('quiz-questions-container');
+            const huruf = ['A', 'B', 'C', 'D'];
+
+            container.innerHTML = DATA_KUIS.map((q, idx) => `
+                <div id="q-card-${idx}" class="bg-white border-2 border-slate-100 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors">
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-sky-100 text-sky-800 font-display font-black text-xs flex items-center justify-center mt-0.5">
+                            ${idx + 1}
+                        </span>
+                        <p class="font-display font-bold text-slate-800 text-sm sm:text-base leading-snug">${q.soal}</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-10">
+                        ${q.opsi.map((opt, optIdx) => `
+                            <label id="opt-label-${idx}-${optIdx}" class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-sky-50/60 cursor-pointer transition text-xs sm:text-sm font-medium text-slate-700">
+                                <input type="radio" name="soal_${idx}" value="${optIdx}" class="w-4 h-4 text-sky-600 focus:ring-sky-500">
+                                <span class="font-extrabold text-sky-700">${huruf[optIdx]}.</span>
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selesaikanKuis() {
+            // Cek identitas dulu
+            if (!state.nama || !state.kelas) {
+                tampilkanPesan('Isi Nama dan Kelasmu di halaman Beranda terlebih dahulu sebelum melihat nilai!', 'warning');
+                switchTab('beranda');
+                document.getElementById('input-nama').focus();
+                return;
+            }
+
+            let jumlahBenar = 0;
+            let belumDijawab = 0;
+
+            DATA_KUIS.forEach((q, idx) => {
+                const terpilih = document.querySelector(`input[name="soal_${idx}"]:checked`);
+                if (!terpilih) {
+                    belumDijawab++;
+                }
+            });
+
+            if (belumDijawab > 0) {
+                tampilkanPesan(`Masih ada ${belumDijawab} soal yang belum kamu jawab. Lengkapi dulu ya!`, 'warning');
+                return;
+            }
+
+            // Hitung nilai & tandai koreksi
+            DATA_KUIS.forEach((q, idx) => {
+                const terpilih = document.querySelector(`input[name="soal_${idx}"]:checked`);
+                const val = parseInt(terpilih.value, 10);
+                const card = document.getElementById(`q-card-${idx}`);
+
+                // Reset label style
+                q.opsi.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`opt-label-${idx}-${oIdx}`);
+                    lbl.classList.remove('bg-emerald-100', 'border-emerald-500', 'bg-rose-100', 'border-rose-500');
+                });
+
+                if (val === q.jawaban) {
+                    jumlahBenar++;
+                    card.classList.remove('border-slate-100', 'border-rose-300');
+                    card.classList.add('border-emerald-300');
+                    document.getElementById(`opt-label-${idx}-${val}`).classList.add('bg-emerald-100', 'border-emerald-500');
+                } else {
+                    card.classList.remove('border-slate-100', 'border-emerald-300');
+                    card.classList.add('border-rose-300');
+                    document.getElementById(`opt-label-${idx}-${val}`).classList.add('bg-rose-100', 'border-rose-500');
+                    document.getElementById(`opt-label-${idx}-${q.jawaban}`).classList.add('bg-emerald-100', 'border-emerald-500');
+                }
+            });
+
+            const nilaiAkhir = Math.round((jumlahBenar / DATA_KUIS.length) * 100);
+            state.quizSubmitted = true;
+            state.lastCorrect = jumlahBenar;
+            state.lastScore = nilaiAkhir;
+
+            // Tampilkan Panel Hasil
+            const panel = document.getElementById('quiz-result-panel');
+            panel.classList.remove('hidden');
+            document.getElementById('result-student-summary').textContent = `Peserta: ${state.nama} • Kelas: ${state.kelas}`;
+            document.getElementById('result-correct').textContent = jumlahBenar;
+            document.getElementById('result-wrong').textContent = DATA_KUIS.length - jumlahBenar;
+            document.getElementById('result-score').textContent = nilaiAkhir;
+
+            let pesanMotivasi = '';
+            if (nilaiAkhir >= 85) {
+                pesanMotivasi = '🌟 Luar biasa! Pemahamanmu tentang Sistem Pernapasan Manusia sangat baik!';
+            } else if (nilaiAkhir >= 70) {
+                pesanMotivasi = '👏 Bagus sekali! Terus pertahankan dan pelajari kembali materi yang masih keliru.';
+            } else {
+                pesanMotivasi = '💪 Tetap semangat! Yuk baca kembali halaman Materi dan coba simulasi lagi.';
+            }
+            document.getElementById('result-feedback-msg').textContent = pesanMotivasi;
+
+            panel.scrollIntoView({ behavior: 'smooth' });
+            tampilkanPesan(`Kuis selesai! Nilai kamu: ${nilaiAkhir}`, 'success');
+        }
+
+        function ulangiKuis() {
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            DATA_KUIS.forEach((q, idx) => {
+                const card = document.getElementById(`q-card-${idx}`);
+                card.className = 'bg-white border-2 border-slate-100 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors';
+                q.opsi.forEach((_, oIdx) => {
+                    const lbl = document.getElementById(`opt-label-${idx}-${oIdx}`);
+                    lbl.classList.remove('bg-emerald-100', 'border-emerald-500', 'bg-rose-100', 'border-rose-500');
+                });
+            });
+            document.getElementById('quiz-result-panel').classList.add('hidden');
+            document.getElementById('sheets-status-box').classList.add('hidden');
+            state.quizSubmitted = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function kirimHasilKeSheets() {
+            if (!state.quizSubmitted) {
+                tampilkanPesan('Selesaikan kuis terlebih dahulu sebelum menyimpan hasil!', 'warning');
+                return;
+            }
+
+            const statusBox = document.getElementById('sheets-status-box');
+            const btn = document.getElementById('btn-simpan-sheets');
+
+            if (!CONFIG.googleAppsScriptUrl || CONFIG.googleAppsScriptUrl.trim() === '') {
+                statusBox.classList.remove('hidden');
+                statusBox.innerHTML = `
+                    <strong>⚠️ URL Google Apps Script belum diatur:</strong><br>
+                    Guru belum mengisi <code>googleAppsScriptUrl</code>. Silakan buka tab <strong>⚙️ Guru</strong> untuk memasukkan URL Web App Google Sheets Anda.
+                `;
+                tampilkanPesan('URL Google Sheets belum diisi di menu Guru.', 'warning');
+                return;
+            }
+
+            const totalGame = Object.values(state.gamesDone).filter(Boolean).length;
+            const payload = {
+                nama: state.nama,
+                kelas: state.kelas,
+                benar: state.lastCorrect,
+                totalSoal: DATA_KUIS.length,
+                nilai: state.lastScore,
+                permainanSelesai: `${totalGame}/3`
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span> Mengirim data...';
+
+            try {
+                // Menggunakan mode 'no-cors' untuk menghindari preflight CORS ke Google Apps Script
+                await fetch(CONFIG.googleAppsScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                statusBox.classList.remove('hidden');
+                statusBox.innerHTML = `
+                    <strong>✅ Permintaan pengiriman telah dikirim ke server Google Sheets!</strong><br>
+                    Data atas nama <strong>${state.nama} (${state.kelas})</strong> dengan nilai <strong>${state.lastScore}</strong> telah diteruskan. 
+                    <em>Catatan: Karena aplikasi menggunakan mode lintas-domain (no-cors), silakan guru memeriksa tab <strong>Rekap Nilai</strong> di Google Sheets untuk memastikan baris data telah tersimpan.</em>
+                `;
+                tampilkanPesan('Permintaan penyimpanan nilai telah dikirim!', 'success');
+            } catch (error) {
+                statusBox.classList.remove('hidden');
+                statusBox.innerHTML = `
+                    <strong>❌ Gagal mengirim permintaan:</strong> Terjadi gangguan jaringan (${error.message}). Pastikan perangkat terhubung ke internet.
+                `;
+                tampilkanPesan('Gagal terhubung ke jaringan.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>📤</span> Simpan hasil ke Google Sheets';
+            }
+        }
+
+        // =========================================================
+        // KONFIGURASI GURU & SALIN CODE.GS
+        // =========================================================
+        function simpanKonfigurasiGuru() {
+            const docsUrl = document.getElementById('cfg-docs-url').value.trim();
+            const sheetsUrl = document.getElementById('cfg-sheets-url').value.trim();
+
+            CONFIG.googleDocsUrl = docsUrl;
+            CONFIG.googleAppsScriptUrl = sheetsUrl;
+
+            localStorage.setItem('ipas5_config', JSON.stringify(CONFIG));
+            tampilkanPesan('Tautan Google Docs & Google Sheets berhasil diperbarui!', 'success');
+        }
+
+        function salinKodeGS() {
+            const codeText = document.getElementById('code-gs-block').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                tampilkanPesan('Kode Code.gs berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                tampilkanPesan('Gagal menyalin otomatis, silakan blok dan salin kode secara manual.', 'warning');
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
